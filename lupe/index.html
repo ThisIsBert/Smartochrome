@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12272d">
+<title>Geheimlupe</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12272d;color:#fff4d8;font:16px system-ui,sans-serif}
+main{width:min(100%,600px);margin:auto;padding: max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;min-height:100svh;gap:clamp(12px,2.4vh,24px)}
+header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:bold 30px Georgia,serif;letter-spacing:-1px;margin:0}
+button{color:inherit;background:#203c42;border:1px solid #426066;border-radius:16px;justify-content:center;min-height:54px;padding:0 12px;font:650 16px system-ui;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid white}
+#help{border-radius:50%;min-height:40px;width:40px;font:bold 22px Georgia}
+#stage{align-self:center;position:relative;width:min(100%,max(260px,100svh - 285px));aspect-ratio:1;overflow:hidden;border-radius:24px;background:#f8eed5;box-shadow:0 8px 26px #0003;touch-action:none}
+canvas{display:block;width:100%;height:100%;transform-origin:0 0}
+#cover{position:absolute;inset:0;background:radial-gradient(#fff6dc,#eddfbf);display:grid;place-items:center}
+#cover svg{width:93%}
+[hidden]{display:none!important}
+#info{text-align:center;font-size:15px;line-height:1.4;margin:0;color:#d0dfdb;min-height:2.8em;display:grid;place-items:center;text-wrap:balance}
+.row>*{flex:1}
+#cam,dialog button{background:#ffbf48;color:#13272b;border-color:#ffbf48}
+button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools button{min-height:44px;font-size:14px;padding:0 6px}
+#tools button[aria-pressed=true]{color:#ffbf48;border-color:currentColor}
+#tools{gap:6px}
+dialog{background:#fff4d8;color:#12272d;width:min(90vw,390px);border:0;border-radius:22px;padding:24px;line-height:1.5}
+dialog::backdrop{background:#071418bb}
+h2{font:bold 26px Georgia;margin:0}
+dialog button{width:100%}
+@media(orientation:landscape) and (max-height:550px){main{width:min(100%,880px);display:grid;grid-template-columns: min(47vw,90svh) 1fr;align-content:center;gap:10px}#stage{grid-column:1;grid-row:1/5;width:100%}header,.row,#info{grid-column:2}}
+</style>
+<main>
+<header><h1>Geheimlupe</h1><button id="help" aria-label="Hilfe">?</button></header>
+<div id="stage">
+<canvas id="screen" aria-label="Sucher"></canvas>
+<div id="cover">
+<svg viewBox="0 0 360 360" aria-hidden="true">
+<defs>
+<pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><rect width="2.4" height="5" fill="#163238"/></pattern>
+<clipPath id="glass"><circle cx="158" cy="147" r="73"/></clipPath>
+</defs>
+<g fill="none" stroke="#997c49" stroke-width="2"><path d="M22 56V22H56 M304 22H338V56 M338 304V338H304 M56 338H22V304"/></g>
+<circle cx="180" cy="180" r="126" fill="url(#lines)" stroke="#163238" stroke-width="2"/>
+<path d="M209 205L307 303" stroke="#12272d" stroke-width="38" stroke-linecap="round"/>
+<path d="M242 238L307 303" stroke="#f6a62d" stroke-width="25" stroke-linecap="round"/>
+<circle cx="158" cy="147" r="86" fill="#ffbf48" stroke="#12272d" stroke-width="8"/>
+<circle cx="158" cy="147" r="74" fill="#fff7df" stroke="#12272d" stroke-width="4"/>
+<g clip-path="url(#glass)" transform="rotate(-9 158 147)" fill="#12272d" font-family="Georgia,serif" text-anchor="middle" font-weight="bold">
+<text x="158" y="115" font-size="24">Die erste</text><text x="158" y="158" font-size="46">Spur</text><text x="158" y="192" font-size="26">führt zu</text>
+<path d="M102 164h112" stroke="#e37c21" stroke-width="4"/></g>
+</svg></div></div>
+<p id="info" role="status">Richte die Kamera auf den gestreiften Kreis oder öffne ein Foto.</p>
+<div class="row" id="tools" hidden><button id="minus" aria-label="Verkleinern">−</button><button id="reset">1×</button><button id="plus" aria-label="Vergrößern">+</button><button id="original" aria-pressed="false" style="flex:1.6">Original</button></div>
+<div class="row">
+<button id="cam"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span>Kamera</span></button>
+<button id="photo"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-5 4 4 5-7 5 6"/></svg>Foto</button>
+</div>
+<input hidden id="file" type="file" accept="image/*">
+<video hidden muted playsinline id="video"></video>
+</main>
+<dialog id="guide"><h2>So geht’s</h2>
+<p>Halte das Handy parallel zur Seite. Der gestreifte Kreis sollte den Sucher fast ausfüllen. Die Lupe erkennt das Muster automatisch.</p>
+<p>Bei unscharfer Schrift hilft mehr Licht. Verändere den Abstand langsam, bis die Streifen scharf sind.</p>
+<p>Tippe auf <b>Anhalten</b>. Ziehe das Bild mit einem Finger und zoome mit zwei Fingern. Die Taste mit der Zoomstufe setzt das Bild zurück.</p>
+<p>Alle Bilder bleiben auf deinem Gerät. Nach dem ersten vollständigen Laden funktioniert die Lupe auch offline.</p>
+<form method="dialog"><button>Verstanden</button></form></dialog>
+<script src="filter.js"></script><script src="app.js"></script>
+</html>
